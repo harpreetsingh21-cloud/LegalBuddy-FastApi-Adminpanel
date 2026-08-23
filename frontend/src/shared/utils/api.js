@@ -43,7 +43,7 @@ export const documentAPI = {
   list:   () => req('/api/documents'),
   get:    (id) => req(`/api/documents/${id}`),
   delete: (id) => req(`/api/documents/${id}`, { method:'DELETE' }),
-  fileUrl: (id) => `${API}/api/documents/${id}/file`,  // used with auth header fetch → blob
+  fileUrl: (id) => `${API}/api/documents/${id}/file`,  
   downloadUrl: (id) => `${API}/api/documents/${id}/file`,
 }
 

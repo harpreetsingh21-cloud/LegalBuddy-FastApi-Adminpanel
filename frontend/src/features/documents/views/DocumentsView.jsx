@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
-  FileText, Trash2, Sparkles, Clock, CheckCircle, Search,
+  FileText, File, FileType, Trash2, Sparkles, Clock, CheckCircle, Search,
   LayoutGrid, X, Loader2, Upload, Eye, Brain, BookOpen, Target,
   ShieldAlert, ShieldCheck, ArrowLeft, CheckCircle2
 } from 'lucide-react'
@@ -43,6 +43,29 @@ function getStepIndex(status) {
   return idx === -1 ? 0 : idx
 }
 
+function getFileExt(filename) {
+  const m = String(filename || '').match(/\.([^.]+)$/)
+  return m ? m[1].toUpperCase() : ''
+}
+
+function FileIcon({ ext }) {
+  if (ext === 'PDF') return <FileText size={20} className="text-orange-500" />
+  if (ext === 'DOCX') return <File size={20} className="text-blue-500" />
+  return <FileType size={20} className="text-gray-500 dark:text-gray-400" />
+}
+
+function FileTypeBadge({ ext }) {
+  const map = {
+    PDF:  'bg-orange-100 text-orange-800 dark:bg-orange-500/10 dark:text-orange-500',
+    DOCX: 'bg-blue-100 text-blue-800 dark:bg-blue-500/10 dark:text-blue-500',
+    TXT:  'bg-gray-100 text-gray-800 dark:bg-gray-500/10 dark:text-gray-500',
+  }
+  return (
+    <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md ${map[ext] || map.TXT}`}>
+      {ext}
+    </span>
+  )
+}
 
 function BoldText({ text }) {
   const parts = String(text || '').split(/(\*\*[^*]+\*\*)/g)
@@ -57,7 +80,6 @@ function BoldText({ text }) {
     </>
   )
 }
-
 
 function BulletBlock({ content }) {
   let lines = []
@@ -316,46 +338,49 @@ export default function DocumentsView() {
                   </div>
                 ) : (
                   <AnimatePresence>
-                    {displayFiles.map((doc, i) => (
-                      <motion.div
-                        key={doc.doc_id}
-                        layout
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, scale: 0.95 }}
-                        transition={{ delay: i * 0.03 }}
-                        onClick={() => setActiveDoc(doc.doc_id, doc)}
-                        className="bg-white dark:bg-[#161616] rounded-2xl p-6 border border-gray-200 dark:border-[#1f1f1f] hover:border-orange-500/40 transition-colors cursor-pointer group relative"
-                      >
-                        <div className="flex items-start justify-between mb-3">
-                          <div className="w-10 h-10 rounded-xl bg-orange-500/10 border border-orange-500/20 flex items-center justify-center">
-                            <FileText size={20} className="text-orange-500" />
-                          </div>
-                          <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                            {!isAnalyzed(doc.status) && (
-                              <button onClick={(e) => handleAnalyze(e, doc)} className="p-1.5 rounded-lg bg-orange-500/10 text-orange-500 hover:bg-orange-500/20" title="Analyze">
-                                <Sparkles size={14} />
+                    {displayFiles.map((doc, i) => {
+                      const ext = getFileExt(doc.filename)
+                      return (
+                        <motion.div
+                          key={doc.doc_id}
+                          layout
+                          initial={{ opacity: 0, y: 10 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, scale: 0.95 }}
+                          transition={{ delay: i * 0.03 }}
+                          onClick={() => setActiveDoc(doc.doc_id, doc)}
+                          className="bg-white dark:bg-[#161616] rounded-2xl p-6 border border-gray-200 dark:border-[#1f1f1f] hover:border-orange-500/40 transition-colors cursor-pointer group relative"
+                        >
+                          <div className="flex items-start justify-between mb-3">
+                            <div className="w-10 h-10 rounded-xl bg-orange-500/10 border border-orange-500/20 flex items-center justify-center">
+                              <FileIcon ext={ext} />
+                            </div>
+                            <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                              {!isAnalyzed(doc.status) && (
+                                <button onClick={(e) => handleAnalyze(e, doc)} className="p-1.5 rounded-lg bg-orange-500/10 text-orange-500 hover:bg-orange-500/20" title="Analyze">
+                                  <Sparkles size={14} />
+                                </button>
+                              )}
+                              <button onClick={(e) => handleDelete(e, doc)} disabled={deleting === doc.doc_id} className="p-1.5 rounded-lg bg-red-500/10 text-red-500 hover:bg-red-500/20" title="Delete">
+                                {deleting === doc.doc_id ? <Loader2 size={14} className="animate-spin" /> : <Trash2 size={14} />}
                               </button>
-                            )}
-                            <button onClick={(e) => handleDelete(e, doc)} disabled={deleting === doc.doc_id} className="p-1.5 rounded-lg bg-red-500/10 text-red-500 hover:bg-red-500/20" title="Delete">
-                              {deleting === doc.doc_id ? <Loader2 size={14} className="animate-spin" /> : <Trash2 size={14} />}
-                            </button>
+                            </div>
                           </div>
-                        </div>
-                        <div className="text-gray-900 dark:text-white font-bold text-base truncate" title={doc.filename}>
-                          {doc.filename.replace(/\.[^.]+$/, '')}
-                        </div>
-                        <div className="flex items-center justify-between mt-3">
-                          <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md flex items-center gap-1 ${
-                            isAnalyzed(doc.status) ? 'bg-green-500/10 text-green-600 dark:text-green-500' : 'bg-yellow-500/10 text-yellow-600 dark:text-yellow-500'
-                          }`}>
-                            {isAnalyzed(doc.status) ? <CheckCircle size={11} /> : <Clock size={11} />}
-                            {isAnalyzed(doc.status) ? 'Analyzed' : 'Queued'}
-                          </span>
-                          <span className="text-[10px] text-gray-400 dark:text-gray-600 font-mono">{doc.doc_id}</span>
-                        </div>
-                      </motion.div>
-                    ))}
+                          <div className="text-gray-900 dark:text-white font-bold text-base truncate" title={doc.filename}>
+                            {doc.filename.replace(/\.[^.]+$/, '')}
+                          </div>
+                          <div className="flex items-center gap-2 mt-3">
+                            <FileTypeBadge ext={ext} />
+                            <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md flex items-center gap-1 ${
+                              isAnalyzed(doc.status) ? 'bg-green-500/10 text-green-600 dark:text-green-500' : 'bg-yellow-500/10 text-yellow-600 dark:text-yellow-500'
+                            }`}>
+                              {isAnalyzed(doc.status) ? <CheckCircle size={11} /> : <Clock size={11} />}
+                              {isAnalyzed(doc.status) ? 'Analyzed' : 'Queued'}
+                            </span>
+                          </div>
+                        </motion.div>
+                      )
+                    })}
                   </AnimatePresence>
                 )}
               </div>

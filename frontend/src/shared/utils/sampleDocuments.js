@@ -54,7 +54,7 @@ export const getSampleDocuments = () => {
   ]
 }
 
-// Get sample document as embedded content
+
 export const getSampleDocumentContent = async (path) => {
   try {
     const response = await fetch(path)

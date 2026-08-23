@@ -1,12 +1,12 @@
 
 
 export const storageKeys = {
-  USER: 'legalbuddy_user',           // Stores current logged-in user
-  THEME: 'legalbuddy_theme',         // Stores theme preference (dark/light)
+  USER: 'legalbuddy_user',           
+  THEME: 'legalbuddy_theme',         
 }
 
 
-//  (Login/Logout)
+
 
 export const setUser = (user) => {
   localStorage.setItem(storageKeys.USER, JSON.stringify(user))
@@ -29,28 +29,28 @@ export const removeUser = () => {
 
 
 export const getFiles = () => {
-  // Get current user
-  const user = getUser()
-  if (!user) return [] // If no user logged in, return empty
   
-  // Get files for this specific user using their email
+  const user = getUser()
+  if (!user) return [] 
+  
+  
   const userFilesKey = `files_${user.email}`
   const files = localStorage.getItem(userFilesKey)
   return files ? JSON.parse(files) : []
 }
 
 export const addFile = (file) => {
-  // Get current user
+  
   const user = getUser()
   if (!user) {
     console.error('No user logged in')
     return null
   }
 
-  // Get user's existing files
+ 
   const files = getFiles()
   
-  // Create new file object
+ 
   const newFile = {
     id: Date.now(),
     name: file.name,
@@ -60,10 +60,10 @@ export const addFile = (file) => {
     content: file.content,
   }
   
-  // Add to user's files
+  
   files.push(newFile)
   
-  // Save to localStorage with user-specific key
+  
   const userFilesKey = `files_${user.email}`
   localStorage.setItem(userFilesKey, JSON.stringify(files))
   
@@ -71,30 +71,30 @@ export const addFile = (file) => {
 }
 
 export const removeFile = (id) => {
-  // Get current user
+  
   const user = getUser()
   if (!user) return
   
-  // Get user's files and remove the one with matching id
+  
   const files = getFiles()
   const filteredFiles = files.filter((file) => file.id !== id)
   
-  // Save updated files to localStorage
+  
   const userFilesKey = `files_${user.email}`
   localStorage.setItem(userFilesKey, JSON.stringify(filteredFiles))
 }
 
-// Get recent files (last 5 uploaded)
+
 export const getRecentFiles = () => {
   const files = getFiles()
   return files.slice(-5).reverse()
 }
 
-// Download a file
+
 export const downloadFile = (file) => {
   if (!file.content) return
   
-  // Create link and download
+  
   const link = document.createElement('a')
   link.href = file.content
   link.download = file.name
@@ -104,7 +104,7 @@ export const downloadFile = (file) => {
 }
 
 
-// (Dark/Light Mode)
+
 
 export const setTheme = (theme) => {
   localStorage.setItem(storageKeys.THEME, theme)
@@ -115,7 +115,7 @@ export const getTheme = () => {
 }
 
 
-// (Sample Files from Public Folder)
+
 
 export const dummyFiles = [
   {
